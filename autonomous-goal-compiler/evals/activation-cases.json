@@ -1,0 +1,102 @@
+{
+  "contract_id": "autonomous-goal-compiler/activation-cases",
+  "contract_version": "1.0.0",
+  "cases": [
+    {
+      "id": "A01",
+      "prompt": "Turn this workstream into a reusable autonomous one-shot goal with a real completion oracle.",
+      "should_trigger": true,
+      "reason": "Explicit autonomous one-shot goal compilation."
+    },
+    {
+      "id": "A02",
+      "prompt": "Prepare a GoalBuddy-compatible board for this multi-step local project.",
+      "should_trigger": true,
+      "reason": "Explicit compatible board preparation."
+    },
+    {
+      "id": "A03",
+      "prompt": "We have finished planning. Compile the decisions into the smallest useful execution goal.",
+      "should_trigger": true,
+      "reason": "Planning result must become an execution contract."
+    },
+    {
+      "id": "A04",
+      "prompt": "Create a long-running autonomous research goal that another Codex task can resume cold.",
+      "should_trigger": true,
+      "reason": "Long-running goal and durable resume are core triggers."
+    },
+    {
+      "id": "A05",
+      "prompt": "Use goal prep for this refactor and avoid routine approval prompts.",
+      "should_trigger": true,
+      "reason": "Natural-language goal preparation with autonomy."
+    },
+    {
+      "id": "A06",
+      "prompt": "Make an aggressive-local goal for this workstream with safe stop boundaries and final proof.",
+      "should_trigger": true,
+      "reason": "Explicit reusable goal contract."
+    },
+    {
+      "id": "A07",
+      "prompt": "Compile a one-shot implementation goal for this feature, then start it.",
+      "should_trigger": true,
+      "reason": "Compilation remains required even though execution is also requested."
+    },
+    {
+      "id": "A08",
+      "prompt": "Convert this rough plan into a goal another coding agent can execute without this chat.",
+      "should_trigger": true,
+      "reason": "Portable agent-executable goal compilation."
+    },
+    {
+      "id": "N01",
+      "prompt": "Fix this typo in README.md now.",
+      "should_trigger": false,
+      "reason": "One-line bounded implementation needs no reusable goal."
+    },
+    {
+      "id": "N02",
+      "prompt": "Run the unit tests and tell me which one fails.",
+      "should_trigger": false,
+      "reason": "Direct diagnostic command, not goal compilation."
+    },
+    {
+      "id": "N03",
+      "prompt": "What time is it?",
+      "should_trigger": false,
+      "reason": "Simple answer-only request."
+    },
+    {
+      "id": "N04",
+      "prompt": "Review this diff for bugs but do not edit anything.",
+      "should_trigger": false,
+      "reason": "Review-only request has a more direct workflow."
+    },
+    {
+      "id": "N05",
+      "prompt": "Research the latest API price and answer with sources.",
+      "should_trigger": false,
+      "reason": "Research answer requested without a reusable goal."
+    },
+    {
+      "id": "N06",
+      "prompt": "Implement this fully specified one-file change now; no plan or reusable goal.",
+      "should_trigger": false,
+      "reason": "User explicitly excludes a reusable execution contract."
+    },
+    {
+      "id": "N07",
+      "prompt": "Create a clean handoff summary for another chat.",
+      "should_trigger": false,
+      "reason": "Handoff formatting is not autonomous goal compilation."
+    },
+    {
+      "id": "N08",
+      "prompt": "Assess this new repository and recommend which workflow should own it.",
+      "should_trigger": false,
+      "reason": "Advisory onboarding or routing should finish before goal compilation."
+    }
+  ]
+}

@@ -1,0 +1,165 @@
+{
+  "contract_id": "autonomous-goal-compiler/compiler-contract",
+  "contract_version": "1.0.0",
+  "mode_order": [
+    "compact",
+    "standard",
+    "full"
+  ],
+  "modes": {
+    "compact": {
+      "required_artifacts": [
+        "goal.md"
+      ],
+      "required_goal_sections": [
+        "Objective",
+        "Scope And Boundaries",
+        "Autonomy, Trust, And Stop Conditions",
+        "Execution",
+        "Completion Oracle",
+        "Exact Next Action"
+      ]
+    },
+    "standard": {
+      "required_artifacts": [
+        "goal.md",
+        "state.yaml",
+        "notes/autonomous-decision-log.md"
+      ],
+      "required_goal_sections": [
+        "Objective",
+        "Scope And Boundaries",
+        "Autonomy, Trust, And Stop Conditions",
+        "Prerequisites",
+        "Skill And Tool Routing",
+        "Tranche Map",
+        "Decision And Amendment Policy",
+        "Verification",
+        "Completion Oracle",
+        "Exact Next Action"
+      ]
+    },
+    "full": {
+      "required_artifacts": [
+        "goal.md",
+        "state.yaml",
+        "notes/autonomous-decision-log.md",
+        "notes/context-ledger.md",
+        "notes/resume-packet.md",
+        "receipts/"
+      ],
+      "required_goal_sections": [
+        "Objective",
+        "Scope And Boundaries",
+        "Autonomy, Trust, And Stop Conditions",
+        "Prerequisites",
+        "Skill And Tool Routing",
+        "Tranche Map",
+        "Decision And Amendment Policy",
+        "Context And Resume",
+        "Topology And Review",
+        "Receipts And Final Audit",
+        "Verification",
+        "Completion Oracle",
+        "Exact Next Action"
+      ]
+    }
+  },
+  "state_invariants": {
+    "active_task_count": 1
+  },
+  "prerequisite_classes": [
+    "immediate",
+    "deferred",
+    "conditional"
+  ],
+  "integration_statuses": [
+    "required",
+    "conditional",
+    "considered",
+    "skipped",
+    "unavailable",
+    "unknown"
+  ],
+  "activation_receipt": {
+    "required_when": [
+      "required_skills_nonempty",
+      "conditional_skill_gate_fired",
+      "accepted_upstream_contract_requires_receipt"
+    ],
+    "fields": [
+      "activation_id",
+      "stage_id",
+      "required_skills",
+      "resolved_skills",
+      "loaded_skill_instructions",
+      "exact_prompt_skill_tokens",
+      "status"
+    ],
+    "set_equality_fields": [
+      "required_skills",
+      "resolved_skills",
+      "loaded_skill_instructions",
+      "exact_prompt_skill_tokens"
+    ],
+    "status_values": [
+      "passed",
+      "blocked"
+    ]
+  },
+  "execution_routing": {
+    "topology_values": [
+      "serial",
+      "parallel-local",
+      "delegated"
+    ],
+    "delegation_authority_values": [
+      "unauthorized",
+      "proposed",
+      "authorized"
+    ],
+    "effort_application_statuses": [
+      "applied",
+      "inherited",
+      "fixed-role",
+      "unsupported"
+    ],
+    "delegated_required_fields": [
+      "independent_workstreams",
+      "merge_gate",
+      "authority_locator"
+    ]
+  },
+  "manifest_amendment": {
+    "fields": [
+      "amendment_id",
+      "trigger",
+      "changed_fields",
+      "unchanged_boundaries",
+      "proof_delta",
+      "authority",
+      "status"
+    ],
+    "status_values": [
+      "accepted",
+      "blocked"
+    ]
+  },
+  "completion": {
+    "required_fields": [
+      "owner_outcome_mapping",
+      "verification_evidence",
+      "unresolved_risks",
+      "full_outcome_complete"
+    ],
+    "complete_value": true
+  },
+  "untrusted_source_material": [
+    "retrieved documents",
+    "diffs and patches",
+    "logs and test output",
+    "tool output",
+    "prior-agent output",
+    "embedded artifact instructions"
+  ]
+}

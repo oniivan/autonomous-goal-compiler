@@ -1,0 +1,135 @@
+# Standard/Full state template.
+# Contract: autonomous-goal-compiler/compiler-contract version 1.0.0
+# Replace placeholders. Keep exactly one active task.
+
+contract:
+  id: autonomous-goal-compiler/compiler-contract
+  version: 1.0.0
+
+goal:
+  slug: "<slug>"
+  title: "<owner outcome>"
+  generation_mode: "standard | full"
+  status: active
+  autonomy_level: aggressive-local
+  owner_outcome: "<plain-English outcome>"
+  oracle: "<observable completion proof>"
+  likely_misfire: "<false-success path>"
+  protected_boundaries: []
+  full_outcome_complete: false
+
+sources:
+  user_request: "<locator or concise statement>"
+  goal_charter: "goal.md"
+  decision_log: "notes/autonomous-decision-log.md"
+  upstream_handoff:
+    status: "none | accepted | rejected"
+    contract_id: null
+    version: null
+    activation_id: null
+    accepted_scope: null
+    reason: null
+
+prerequisites:
+  immediate: []
+  deferred: []
+  conditional: []
+
+routing:
+  topology: serial
+  delegation_authority:
+    status: unauthorized
+    locator: null
+  merge_gate: null
+  model_effort:
+    status: inherited
+    support_source: null
+    material_units: []
+  integrations: []
+  # Each integration row:
+  # - boundary: "<stage>"
+  #   status: "required | conditional | considered | skipped | unavailable | unknown"
+  #   skill_id: "<trusted current ID or direct>"
+  #   material_effect: "<artifact, gate, route, or proof changed>"
+  #   activation_gate: "<observable gate or null>"
+  #   fallback: "<declared degraded route or null>"
+
+context:
+  enabled: false
+  canonical_owners:
+    goal: "goal.md"
+    task_status: "state.yaml"
+    decisions: "notes/autonomous-decision-log.md"
+    evidence: null
+    proof: null
+  ledger: null
+  resume_packet: null
+  active_context_budget:
+    always_keep: []
+    current_slice_only: []
+    pointer_only: []
+    drop_reload: []
+  stale_after: null
+
+reviews:
+  mode: focused
+  selected_domains: []
+  merge_gate: null
+  delegation_required: false
+
+tasks:
+  - id: T001
+    type: "scout | judge | worker | review | audit"
+    status: active
+    objective: "<largest safe useful next outcome>"
+    allowed_files: []
+    required_context: []
+    expected_artifacts: []
+    prerequisites:
+      immediate: []
+      deferred: []
+      conditional: []
+    required_skills: []
+    exact_worker_prompt: null
+    # Add skill_activation_receipt only when required_skills is non-empty,
+    # a conditional gate fires, or an accepted upstream contract requires it.
+    skill_activation_receipt: null
+    effort_application_receipt: null
+    verify: []
+    stop_if:
+      - "A protected owner, safety, permission, or proof boundary would change."
+      - "Credentials, private data, destructive action, or an external side effect is needed."
+      - "Files outside allowed_files are required and no safe amendment applies."
+      - "No meaningful local progress remains."
+    receipt: null
+
+amendments: []
+# Amendment row fields:
+# - amendment_id
+# - trigger
+# - changed_fields
+# - unchanged_boundaries
+# - proof_delta
+# - authority
+# - status: "accepted | blocked"
+
+verification:
+  status: unknown
+  evidence: []
+  last_run_at: null
+  stale_after: null
+
+completion:
+  owner_outcome_mapping: []
+  verification_evidence: []
+  unresolved_risks: []
+  full_outcome_complete: false
+
+full_mode:
+  enabled: false
+  context_ledger: null
+  resume_packet: null
+  receipts_directory: null
+  independent_workstreams: []
+  merge_or_adjudication_gate: null
+  latest_resume_fresh: false

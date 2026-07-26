@@ -1,0 +1,4 @@
+interface:
+  display_name: "Autonomous Goal Compiler"
+  short_description: "Compile proportionate autonomous goals"
+  default_prompt: "Use $autonomous-goal-compiler to turn this workstream into the smallest sufficient autonomous goal with safe local autonomy and observable completion proof."
