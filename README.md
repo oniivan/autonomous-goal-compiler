@@ -85,17 +85,17 @@ shasum -a 256 -c PACKAGE_SHA256SUMS
 These checks prove package and contract structure. They do not prove automatic runtime
 activation, mode-selection judgment, factual correctness, or owner usefulness.
 
-The current compiled-goal validator is structural: it does not fully parse YAML or prove
-that a skill token is in operative rather than example-only prompt content. Parser and
-negative-test hardening identified by the latest review is intentionally not included in
-this pinned snapshot.
+The compiled-goal validator parses an intentionally strict package-local YAML subset,
+uses unfenced operative Markdown for structural checks and skill tokens, validates typed
+receipt fields, and fails closed on unsupported state syntax. It remains a structural
+validator rather than runtime or semantic proof.
 
 ## Current Status
 
-This repository publishes the installed package as it exists on July 26, 2026. Its
-package-local static validator passes and its 13 deterministic tests pass. Behavioral
-evidence remains specific to the tested model, CLI version, execution surface, and
-prompts.
+This repository publishes the reviewed package as of July 27, 2026. Its package-local
+static validator, stock skill shape validator, and 24 deterministic tests pass.
+Behavioral and activation evidence remains specific to the tested model, CLI version,
+execution surface, and prompts.
 
 ## License
 

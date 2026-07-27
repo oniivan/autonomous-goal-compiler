@@ -6,6 +6,7 @@ from __future__ import annotations
 import importlib.util
 import json
 import re
+import shutil
 import tempfile
 import unittest
 from pathlib import Path
@@ -44,6 +45,24 @@ def goal_text(mode: str, omit: str | None = None) -> str:
     return "".join(body)
 
 
+def state_text(mode: str, statuses: tuple[str, ...] = ("active",)) -> str:
+    tasks = "".join(
+        f"  - id: T{index:03d}\n"
+        f"    status: {status}\n"
+        for index, status in enumerate(statuses, start=1)
+    )
+    return (
+        "contract:\n"
+        "  id: autonomous-goal-compiler/compiler-contract\n"
+        "  version: 1.0.0\n"
+        "goal:\n"
+        f"  generation_mode: {mode}\n"
+        "  full_outcome_complete: false\n"
+        "tasks:\n"
+        f"{tasks}"
+    )
+
+
 def materialize(root: Path, mode: str, omit: str | None = None) -> None:
     for relative in CONTRACT["modes"][mode]["required_artifacts"]:
         path = root / relative
@@ -54,15 +73,7 @@ def materialize(root: Path, mode: str, omit: str | None = None) -> None:
             if relative == "goal.md":
                 content = goal_text(mode, omit)
             elif relative == "state.yaml":
-                content = (
-                    "contract:\n"
-                    "  id: autonomous-goal-compiler/compiler-contract\n"
-                    f"generation_mode: {mode}\n"
-                    "full_outcome_complete: false\n"
-                    "tasks:\n"
-                    "  - id: T001\n"
-                    "    status: active\n"
-                )
+                content = state_text(mode)
             else:
                 content = "fixture\n"
             path.write_text(content, encoding="utf-8")
@@ -72,6 +83,18 @@ class PackageTests(unittest.TestCase):
     def test_package_contract_passes(self) -> None:
         result = package_validator.validate(PACKAGE)
         self.assertEqual(result["status"], "pass", result["errors"])
+
+    def test_package_validator_reports_non_string_activation_prompt(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            package = Path(directory) / "autonomous-goal-compiler"
+            shutil.copytree(PACKAGE, package)
+            cases_path = package / "evals" / "activation-cases.json"
+            payload = json.loads(cases_path.read_text(encoding="utf-8"))
+            payload["cases"][0]["prompt"] = None
+            cases_path.write_text(json.dumps(payload), encoding="utf-8")
+            result = package_validator.validate(package)
+            self.assertEqual(result["status"], "fail")
+            self.assertTrue(any("prompt must be a string" in error for error in result["errors"]))
 
     def test_mode_artifact_sets_are_proportional(self) -> None:
         modes = CONTRACT["modes"]
@@ -193,6 +216,41 @@ class CompiledGoalTests(unittest.TestCase):
             self.assertEqual(result["status"], "fail")
             self.assertTrue(any("worker prompt" in error for error in result["errors"]))
 
+    def test_fenced_worker_prompt_token_is_inert(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            materialize(root, "compact")
+            receipt_path = root / "receipt.json"
+            skills = ["architecture-refactor-review"]
+            receipt_path.write_text(
+                json.dumps({
+                    "activation_id": "A1",
+                    "stage_id": "T1",
+                    "required_skills": skills,
+                    "resolved_skills": skills,
+                    "loaded_skill_instructions": skills,
+                    "exact_prompt_skill_tokens": skills,
+                    "status": "passed"
+                }),
+                encoding="utf-8"
+            )
+            prompt_path = root / "worker-prompt.md"
+            prompt_path.write_text(
+                "No specialist skill is required.\n\n"
+                "```text\n"
+                "Use $architecture-refactor-review in this inert example.\n"
+                "```\n",
+                encoding="utf-8"
+            )
+            result = goal_validator.validate(
+                root,
+                "compact",
+                receipt_path=receipt_path,
+                worker_prompt_path=prompt_path
+            )
+            self.assertEqual(result["status"], "fail")
+            self.assertTrue(any("worker prompt" in error for error in result["errors"]))
+
     def test_amendment_must_preserve_boundaries(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -240,6 +298,26 @@ class CompiledGoalTests(unittest.TestCase):
                 any("outcome mapping" in error for error in result["errors"])
             )
 
+    def test_completion_receipt_rejects_scalar_collection_fields(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            materialize(root, "compact")
+            completion_path = root / "completion.json"
+            completion_path.write_text(
+                json.dumps({
+                    "owner_outcome_mapping": "claimed",
+                    "verification_evidence": "none",
+                    "unresolved_risks": "none",
+                    "full_outcome_complete": True
+                }),
+                encoding="utf-8"
+            )
+            result = goal_validator.validate(
+                root, "compact", completion_path=completion_path
+            )
+            self.assertEqual(result["status"], "fail")
+            self.assertTrue(any("must be a list" in error for error in result["errors"]))
+
     def test_standard_state_must_bind_mode(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -257,15 +335,76 @@ class CompiledGoalTests(unittest.TestCase):
             root = Path(directory)
             materialize(root, "standard")
             state_path = root / "state.yaml"
+            state_path.write_text(state_text("standard", ("active", "active")), encoding="utf-8")
+            result = goal_validator.validate(root, "standard")
+            self.assertEqual(result["status"], "fail")
+            self.assertTrue(any("exactly 1 active task" in error for error in result["errors"]))
+
+    def test_state_rejects_invalid_yaml(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            materialize(root, "standard")
+            state_path = root / "state.yaml"
             state_path.write_text(
                 state_path.read_text(encoding="utf-8")
-                + "  - id: T002\n"
-                + "    status: active\n",
+                + "broken_flow_sequence: [\n",
                 encoding="utf-8"
             )
             result = goal_validator.validate(root, "standard")
             self.assertEqual(result["status"], "fail")
-            self.assertTrue(any("exactly 1 active task" in error for error in result["errors"]))
+            self.assertTrue(any("invalid YAML" in error for error in result["errors"]))
+
+    def test_canonical_state_template_uses_supported_yaml_profile(self) -> None:
+        state = goal_validator.parse_state_yaml(
+            (PACKAGE / "references" / "state-template.yaml").read_text(encoding="utf-8")
+        )
+        self.assertEqual(
+            state["contract"]["id"],
+            "autonomous-goal-compiler/compiler-contract"
+        )
+        self.assertEqual(len(state["tasks"]), 1)
+
+    def test_state_rejects_duplicate_mapping_keys(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            materialize(root, "standard")
+            state_path = root / "state.yaml"
+            state_path.write_text(
+                state_path.read_text(encoding="utf-8") + "tasks: []\n",
+                encoding="utf-8"
+            )
+            result = goal_validator.validate(root, "standard")
+            self.assertEqual(result["status"], "fail")
+            self.assertTrue(any("duplicate key" in error for error in result["errors"]))
+
+    def test_state_rejects_unsupported_yaml_features(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            materialize(root, "standard")
+            state_path = root / "state.yaml"
+            state_path.write_text(
+                state_path.read_text(encoding="utf-8") + "anchor: &shared value\n",
+                encoding="utf-8"
+            )
+            result = goal_validator.validate(root, "standard")
+            self.assertEqual(result["status"], "fail")
+            self.assertTrue(any("strict state profile" in error for error in result["errors"]))
+
+    def test_state_rejects_unescaped_single_quote(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            materialize(root, "standard")
+            state_path = root / "state.yaml"
+            state_path.write_text(
+                state_path.read_text(encoding="utf-8")
+                + "note: 'owner's outcome's proof'\n",
+                encoding="utf-8"
+            )
+            result = goal_validator.validate(root, "standard")
+            self.assertEqual(result["status"], "fail")
+            self.assertTrue(
+                any("single quote must be escaped" in error for error in result["errors"])
+            )
 
     def test_goal_rejects_unresolved_placeholders(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
@@ -279,6 +418,53 @@ class CompiledGoalTests(unittest.TestCase):
             result = goal_validator.validate(root, "compact")
             self.assertEqual(result["status"], "fail")
             self.assertTrue(any("unresolved placeholders" in error for error in result["errors"]))
+
+    def test_goal_rejects_unknown_single_token_placeholder(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            materialize(root, "compact")
+            goal_path = root / "goal.md"
+            goal_path.write_text(
+                goal_path.read_text(encoding="utf-8") + "\n<owner>\n",
+                encoding="utf-8"
+            )
+            result = goal_validator.validate(root, "compact")
+            self.assertEqual(result["status"], "fail")
+            self.assertTrue(any("<owner>" in error for error in result["errors"]))
+
+    def test_goal_allows_literal_html_element_name(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            materialize(root, "compact")
+            goal_path = root / "goal.md"
+            goal_path.write_text(
+                goal_path.read_text(encoding="utf-8")
+                + "\nPreserve the existing `<button>` element and its click behavior.\n",
+                encoding="utf-8"
+            )
+            result = goal_validator.validate(root, "compact")
+            self.assertEqual(result["status"], "pass", result["errors"])
+
+    def test_fenced_goal_contract_is_inert(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            materialize(root, "compact")
+            sections = "\n".join(
+                f"## {section}\n\nThis fenced example has enough fixture content.\n"
+                for section in CONTRACT["modes"]["compact"]["required_goal_sections"]
+            )
+            (root / "goal.md").write_text(
+                "# Fence Probe\n\n"
+                "Only the fenced example contains a mode marker and contract sections.\n\n"
+                "```markdown\n"
+                "Generation mode: `compact`\n\n"
+                f"{sections}"
+                "```\n",
+                encoding="utf-8"
+            )
+            result = goal_validator.validate(root, "compact")
+            self.assertEqual(result["status"], "fail")
+            self.assertTrue(any("Generation mode" in error for error in result["errors"]))
 
     def test_goal_rejects_empty_required_section(self) -> None:
         with tempfile.TemporaryDirectory() as directory:

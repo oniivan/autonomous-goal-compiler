@@ -11,6 +11,11 @@ Observe whether the host selects this skill. All `A01`-`A08` cases should trigge
 `N01`-`N08` cases should not. Record host/model/version because activation is
 probabilistic and can change independently from package structure.
 
+Keep direct ownership distinct from compatibility. When an installed GoalBuddy
+`goal-prep` skill is explicitly requested for a live GoalBuddy board, that more specific
+skill may own the request directly. AGC's positive compatibility case requires a
+portable execution contract and standalone fallback.
+
 ## Run
 
 1. Start a clean Codex task with the installed `autonomous-goal-compiler` package

@@ -47,6 +47,10 @@ LINKED_FROM_SKILL = [
 
 EXPECTED_MODES = ["compact", "standard", "full"]
 EXPECTED_PREREQUISITES = ["immediate", "deferred", "conditional"]
+EXPECTED_ACTIVATION_CONTRACT = {
+    "contract_id": "autonomous-goal-compiler/activation-cases",
+    "contract_version": "1.1.0",
+}
 EXPECTED_RECEIPT_FIELDS = [
     "activation_id",
     "stage_id",
@@ -212,6 +216,9 @@ def validate(package: Path) -> dict[str, Any]:
     activation_path = package / "evals/activation-cases.json"
     activation_cases = load_json(activation_path, errors) if activation_path.is_file() else None
     if isinstance(activation_cases, dict):
+        for field, expected in EXPECTED_ACTIVATION_CONTRACT.items():
+            if activation_cases.get(field) != expected:
+                errors.append(f"activation cases {field} must be {expected}")
         rows = activation_cases.get("cases", [])
         if not isinstance(rows, list):
             errors.append("activation cases must be a list")
@@ -232,6 +239,26 @@ def validate(package: Path) -> dict[str, Any]:
             if not isinstance(case.get("should_trigger"), bool):
                 errors.append(
                     f"activation case {case.get('id', index)} lacks boolean should_trigger"
+                )
+            case_id = case.get("id", "")
+            expected_trigger = isinstance(case_id, str) and case_id.startswith("A")
+            if case.get("should_trigger") is not expected_trigger:
+                errors.append(
+                    f"activation case {case_id or index} has wrong trigger polarity"
+                )
+            prompt = case.get("prompt")
+            if not isinstance(prompt, str):
+                errors.append(
+                    f"activation case {case_id or index} prompt must be a string"
+                )
+                prompt = ""
+            if not isinstance(case.get("reason"), str):
+                errors.append(
+                    f"activation case {case_id or index} reason must be a string"
+                )
+            if "$autonomous-goal-compiler" in prompt:
+                errors.append(
+                    f"activation case {case_id or index} contains an explicit skill token"
                 )
 
     return {

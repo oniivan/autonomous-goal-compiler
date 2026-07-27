@@ -1,6 +1,6 @@
 {
   "contract_id": "autonomous-goal-compiler/activation-cases",
-  "contract_version": "1.0.0",
+  "contract_version": "1.1.0",
   "cases": [
     {
       "id": "A01",
@@ -10,9 +10,9 @@
     },
     {
       "id": "A02",
-      "prompt": "Prepare a GoalBuddy-compatible board for this multi-step local project.",
+      "prompt": "Compile a portable execution contract for this multi-step local project. It should support a GoalBuddy-compatible board when available and retain a standalone fallback.",
       "should_trigger": true,
-      "reason": "Explicit compatible board preparation."
+      "reason": "Portable goal compilation owns compatibility and standalone fallback."
     },
     {
       "id": "A03",
@@ -28,9 +28,9 @@
     },
     {
       "id": "A05",
-      "prompt": "Use goal prep for this refactor and avoid routine approval prompts.",
+      "prompt": "Compile an aggressive-local one-shot refactor goal with durable receipts and avoid routine approval prompts.",
       "should_trigger": true,
-      "reason": "Natural-language goal preparation with autonomy."
+      "reason": "Explicit autonomous one-shot goal compilation."
     },
     {
       "id": "A06",
